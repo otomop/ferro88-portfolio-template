@@ -94,6 +94,7 @@ if(/[?&]f88bench\b/.test(location.search)){var f8b=document.createElement("scrip
 <template id="dc-tpl"><div class="{{ rootClass }}" ref="{{ rootRef }}" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'JetBrains Mono', ui-monospace, monospace; min-width: 320px; transition: color 0.6s; --bg: {{ t.bg }}; --line: {{ t.line }}; --soft: {{ t.soft }}; --page: {{ t.page }}; --rim: {{ t.rim }}; --bar: {{ barPx }}">
   <canvas ref="{{ stageRef }}" data-ferro-stage="orb" role="img" aria-label="A glossy black ferrofluid droplet floating on a curved CRT screen, growing spikes toward whatever pulls it" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block; z-index: 0"></canvas>
   <div class="f8-glass" aria-hidden="true" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; background: {{ scanBg }}; pointer-events: none; opacity: {{ scanOpacity }}"></div>
+  <i class="f8-edge f8-edge-t" aria-hidden="true"></i><i class="f8-edge f8-edge-b" aria-hidden="true"></i>
 
   <canvas class="f8-field" data-sec="{{ fieldSec }}" aria-hidden="true"></canvas>
 
