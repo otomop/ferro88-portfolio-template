@@ -22,7 +22,7 @@ Open [the local preview](http://127.0.0.1:8000/). Try each section and check you
 
 ## Performance and diagnostics
 
-The droplet is drawn live in WebGL2. The engine measures the display's refresh rate and its own GPU time, locks drawing to a steady cadence when a frame cannot fit one refresh, and lowers the droplet's render scale on phones before it lowers the frame rate. Devices without WebGL2 get a still picture of the droplet with plain cross-fades.
+The droplet is drawn live in WebGL2. The engine measures the display's refresh rate and its own GPU time. When a frame cannot fit one refresh, it lowers the droplet's render scale before it lowers the frame rate (on phones, and on any device that reports GPU timing), then locks drawing to a steady cadence if the frame still does not fit. Devices without WebGL2 get a still picture of the droplet with plain cross-fades.
 
 Add a query parameter to the address for diagnostics:
 
