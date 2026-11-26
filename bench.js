@@ -1,7 +1,8 @@
 // FERRO-88 on-device benchmark overlay. Loaded only with ?f88bench (index.html appends this file; site.min.js
 // then exposes window.__f88, the driver). Plain ES5-style code so iOS Safari and Android Chrome both run it.
-// Shows live frame stats in a small panel, runs a scripted ~26 s tour through the site, and copies a plain-text
-// report. window.__f88bench = {report, rows, running, device} for scripted use.
+// Shows live frame stats in a small panel, runs a scripted ~33 s tour through the site (idle, cursor, presses on the
+// sphere, each transition, a section at rest), and copies a plain-text report.
+// window.__f88bench = {report, rows, running, device} for scripted use.
 (function () {
   'use strict';
   if (window.__f88bench) return;
@@ -143,10 +144,38 @@
     try { d.go(name, src); return true; } catch (e) { return false; }
   }
   function nthChan(i) { var cs = document.querySelectorAll('.f8-chan'); return cs[i] || null; }
+  // Presses on the sphere go through the page's real pointer path (the kit listens on the stage's ancestors), so the
+  // surge, the lobe, the note and the frame governor all react as they do to a click. One press a second, four in all.
+  var PRESS = { n: 0, down: false, t: 0, at: null };
+  function sphereAt() {
+    var c = ctl(), cv = stageCanvas(), p = null;
+    if (!c || !cv || typeof c.project !== 'function') return null;
+    try { p = c.project([0, (c.state && c.state.bob) || 0, 0]); } catch (e) { p = null; }
+    if (!p) return null;
+    var r = cv.getBoundingClientRect(); return [r.left + p[0], r.top + p[1]];
+  }
+  function stagePointer(type, x, y, buttons) {
+    var cv = stageCanvas(), ev = null; if (!cv) return false;
+    try { ev = new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, isPrimary: true, button: 0, buttons: buttons }); } catch (e) { return false; }
+    cv.dispatchEvent(ev); return true;
+  }
+  function pressEnter() { PRESS.n = 0; PRESS.down = false; PRESS.at = sphereAt(); return !!PRESS.at; }
+  function pressRelease() {
+    if (!PRESS.down) return;
+    stagePointer('pointerup', PRESS.at[0], PRESS.at[1], 0); PRESS.down = false;
+    if (B.device && B.device.coarse) cursorOff();   // a finger leaves no hovering cursor behind
+  }
+  function pressTick(t) {
+    if (!PRESS.at) return;
+    if (PRESS.down) { if (t >= PRESS.t + 0.15) pressRelease(); }
+    else if (PRESS.n < 4 && t >= 0.25 + PRESS.n) { PRESS.down = stagePointer('pointerdown', PRESS.at[0], PRESS.at[1], 1); PRESS.t = t; PRESS.n++; }
+  }
 
   var STATES = [
     { name: 'home idle', dur: 4 },
     { name: 'home cursor', dur: 4, tick: function (t) { var w = Math.PI * 2 / 4; cursorAt(0.7 * Math.sin(w * t), 0.45 * Math.sin(2 * w * t)); }, exit: cursorOff },
+    { name: 'home press', dur: 4.5, enter: pressEnter, tick: pressTick, exit: function () { pressRelease(); cursorOff(); } },
+    { name: 'home after press', dur: 3 },
     { name: 'in', dur: 3, tx: true, enter: function () { return goTo('about', '[data-go=about] .f8-label'); } },
     { name: 'about rest', dur: 3 },
     { name: 'about drop moves', dur: 3, tick: function (t) { var w = Math.PI * 2 / 3, W = window.innerWidth, H = window.innerHeight; dropPointer(W * (0.5 + 0.3 * Math.sin(w * t)), H * (0.5 + 0.2 * Math.sin(2 * w * t))); } },
@@ -178,7 +207,7 @@
     if (c.def.exit) { try { c.def.exit(); } catch (e) {} }
     c.ms = t - c.t0; sampleKit(c);
     var s = sortNum(c.gaps);
-    var row = { name: c.name, p50: pct(s, 0.5), p95: pct(s, 0.95), max: pct(s, 1), frames: c.gaps.length, fps: median(c.fps), gpuMs: median(c.gpu), N: c.N, scale: c.scaleMin < 9 ? c.scaleMin : NaN,
+    var row = { name: c.name, p50: pct(s, 0.5), p95: pct(s, 0.95), max: pct(s, 1), frames: c.gaps.length, fps: median(c.fps), gpuMs: median(c.gpu), gpuMax: pct(sortNum(c.gpu), 1), N: c.N, scale: c.scaleMin < 9 ? c.scaleMin : NaN,
       baked: c.baked, over20: c.over20, over34: c.over34, longTasks: longTaskSupport ? c.longTasks : -1, ms: c.ms, txMs: c.txMs, tx: !!c.def.tx, entered: c.entered, refresh: c.refresh };
     tour.rows.push(row); tour.cur = null;
   }
@@ -218,9 +247,9 @@
       ' | refresh ' + ref + ' | timer ' + (D.timer ? 'yes' : 'no') + ' | cores ' + (D.cores || '?') + ' mem ' + (D.mem || '?') + ' | tour ' + fix(total, 1) + 's | long tasks ' + (longTaskSupport ? longTasksTotal : 'n/a')];
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      lines.push(r.name + ' | rAF ' + fix(r.p50) + '/' + fix(r.p95) + '/' + fix(r.max) + ' ms | drawn ' + fix(r.fps, 1) + ' fps | gpu ' + (isFinite(r.gpuMs) ? fix(r.gpuMs, 2) : (D.timer ? '-' : 'no timer')) +
+      lines.push(r.name + ' | rAF ' + fix(r.p50) + '/' + fix(r.p95) + '/' + fix(r.max) + ' ms | drawn ' + fix(r.fps, 1) + ' fps | gpu ' + (isFinite(r.gpuMs) ? fix(r.gpuMs, 2) + ' peak ' + fix(r.gpuMax, 2) : (D.timer ? '-' : 'no timer')) +
         ' | N ' + r.N + ' | scale ' + fix(r.scale, 2) + ' | baked ' + (r.baked ? 'y' : 'n') + ' | >20ms ' + r.over20 + ' | long ' + (r.longTasks < 0 ? 'n/a' : r.longTasks) +
-        ' | >34ms ' + r.over34 + ' | ' + r.frames + ' frames in ' + fix(r.ms / 1000, 1) + 's' + (r.txMs ? ' tx ' + fix(r.txMs / 1000, 2) + 's' : (r.tx ? ' tx ?' : '')) + (r.entered ? '' : ' (go failed)'));
+        ' | >34ms ' + r.over34 + ' | ' + r.frames + ' frames in ' + fix(r.ms / 1000, 1) + 's' + (r.txMs ? ' tx ' + fix(r.txMs / 1000, 2) + 's' : (r.tx ? ' tx ?' : '')) + (r.entered ? '' : (r.tx ? ' (go failed)' : ' (sphere not found, no presses)')));
     }
     return lines.join('\n');
   }

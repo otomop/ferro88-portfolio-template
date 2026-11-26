@@ -22,11 +22,13 @@ Open [the local preview](http://127.0.0.1:8000/). Try each section and check you
 
 ## Performance and diagnostics
 
-The droplet is drawn live in WebGL2. The engine measures the display's refresh rate and its own GPU time. When a frame cannot fit one refresh, it lowers the droplet's render scale before it lowers the frame rate (on phones, and on any device that reports GPU timing), then locks drawing to a steady cadence if the frame still does not fit. Devices without WebGL2 get a still picture of the droplet with plain cross-fades.
+The droplet is drawn live in WebGL2. The engine measures the display's refresh rate and its own GPU time. When a frame cannot fit one refresh, it lowers the droplet's render scale before it lowers the frame rate (on phones, and on any device that reports GPU timing), then locks drawing to a steady cadence if the frame still does not fit. A press on the droplet makes it more expensive for a second or two. The engine rides that out: the render scale is left alone, and the frame rate only steps down if the presses go on for more than 8 seconds. Devices without WebGL2 get a still picture of the droplet with plain cross-fades.
+
+On touch screens, buttons and links answer when the finger lifts instead of waiting for the browser's click. iOS Safari drops that click whenever hidden content appears during the tap, which this site does constantly.
 
 Add a query parameter to the address for diagnostics:
 
-- `?f88bench` shows a benchmark panel. Tap **RUN TOUR**, leave the screen alone for about 30 seconds, then **COPY** the report (frame intervals, GPU time, render scale and cadence per state).
+- `?f88bench` shows a benchmark panel. Tap **RUN TOUR**, leave the screen alone for about 35 seconds, then **COPY** the report (frame intervals, GPU time, render scale and cadence per state, including presses on the droplet).
 - `?ferroq=0.7` pins the droplet's render scale (0.45 to 1), `?ferrogov=0` turns the cadence lock off.
 
 Serve the site with compression enabled (GitHub Pages and most hosts do): the scripts shrink from about 250 KB to 90 KB.
