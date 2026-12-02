@@ -9,7 +9,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/dependencies-none-2ea44f.svg" alt="Dependencies: none">
   <img src="https://img.shields.io/badge/build%20step-none-2ea44f.svg" alt="Build step: none">
-  <img src="https://img.shields.io/badge/built%20with-Claude%20Code-d97757.svg" alt="Built with Claude Code">
 </p>
 
 <p align="center">
@@ -222,9 +221,6 @@ A repository created from this template is an independent snapshot, not a fork. 
 ## Credits
 
 - **Fonts.** [Doto](fonts/LICENSE-doto.txt), [JetBrains Mono](fonts/LICENSE-jetbrainsmono.txt) and [Michroma](fonts/LICENSE-michroma.txt), each under the SIL Open Font License 1.1. Keep the license files with the fonts.
-
-> [!NOTE]
-> **This project is AI-generated.** The code and documentation were written by Claude (Anthropic) using [Claude Code](https://claude.com/claude-code), under human direction. The code has not been independently reviewed.
 
 ## License
 
